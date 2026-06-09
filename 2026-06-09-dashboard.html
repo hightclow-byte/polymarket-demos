@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Polymarket 散户情报 Dashboard — DEMO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.55; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* Hero */
+  .hero { padding: 36px 0 28px; border-bottom: 1px solid #334155; margin-bottom: 28px; }
+  .demo-badge { display: inline-block; padding: 4px 12px; background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; color: #fff; }
+  .hero h1 .accent { color: #818cf8; }
+  .hero .subtitle { font-size: 14px; color: #94a3b8; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px; }
+  .stat { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+  .stat .label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 600; }
+  .stat .value { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+
+  /* Section */
+  section { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+  section h2 { font-size: 14px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; font-weight: 700; }
+  section .desc { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #334155; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  table td { padding: 10px 6px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+  table td.proj { color: #818cf8; font-weight: 600; font-size: 12px; }
+  table td.q { color: #f1f5f9; }
+  table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table td.num.small { color: #94a3b8; font-size: 12px; }
+
+  .delta-up { color: #34d399; font-weight: 600; }
+  .delta-down { color: #f87171; font-weight: 600; }
+  .delta-flat { color: #64748b; }
+
+  /* Placeholder section */
+  .placeholder { background: rgba(99,102,241,0.08); border: 1px dashed #6366f1; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .placeholder h2 { color: #a5b4fc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+  .placeholder p { font-size: 13px; color: #c7d2fe; margin-bottom: 6px; }
+  .placeholder .tag { display: inline-block; font-size: 10px; padding: 2px 8px; background: rgba(99,102,241,0.2); color: #c7d2fe; border-radius: 4px; margin-left: 8px; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* CTA */
+  .cta { background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%); padding: 32px; border-radius: 12px; margin-top: 32px; }
+  .cta h2 { font-size: 18px; color: #fff; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
+  .cta p { font-size: 13px; color: #e0e7ff; margin-bottom: 16px; }
+  .cta .price { font-size: 26px; font-weight: 700; color: #fff; }
+  .cta .price small { font-size: 12px; opacity: 0.85; font-weight: 400; }
+  .cta ul { list-style: none; margin-top: 14px; }
+  .cta ul li { font-size: 13px; padding: 4px 0; padding-left: 22px; position: relative; color: #e0e7ff; }
+  .cta ul li::before { content: '✓'; position: absolute; left: 0; color: #fff; font-weight: 700; }
+
+  .doc-footer { margin-top: 28px; padding-top: 20px; border-top: 1px solid #334155; font-size: 11px; color: #64748b; text-align: center; }
+
+  @media (max-width: 768px) { .stats { grid-template-columns: repeat(2, 1fr); } table { font-size: 11px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="demo-badge">DEMO · 散户付费情报 dashboard 样板</div>
+    <h1>本周 <span class="accent">Polymarket 情报</span></h1>
+    <div class="subtitle">3 个项目 · 35 个活跃 market · 数据时点 2026-06-09 15:43 UTC</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">监控项目数</div><div class="value">3</div></div>
+    <div class="stat"><div class="label">活跃 market</div><div class="value">35</div></div>
+    <div class="stat"><div class="label">近 1 月成交</div><div class="value">$872,648</div></div>
+    <div class="stat"><div class="label">近 24h</div><div class="value">$29,275</div></div>
+  </div>
+
+  <section>
+    <h2>🔥 本周成交 top 10</h2>
+    <div class="desc">资金最多的盘 — 散户跟的人多 / 流动性好 / 真实信号</div>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>盘口</th><th>Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $100 by December 31, 2026?</td>
+          <td class="num"><strong>34.0%</strong></td>
+          <td class="num small">56.5%</td>
+          <td class="num small">17.5%</td>
+          <td class="num"><span class="delta-up">↑ +16.5pp</span></td>
+          <td class="num small">$376,255</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $8 by December 31, 2026?</td>
+          <td class="num"><strong>4.9%</strong></td>
+          <td class="num small">4.8%</td>
+          <td class="num small">5.5%</td>
+          <td class="num"><span class="delta-down">↓ -0.6pp</span></td>
+          <td class="num small">$208,525</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $12 by December 31, 2026?</td>
+          <td class="num"><strong>7.0%</strong></td>
+          <td class="num small">5.5%</td>
+          <td class="num small">9.5%</td>
+          <td class="num"><span class="delta-down">↓ -2.5pp</span></td>
+          <td class="num small">$191,159</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $16 by December 31, 2026?</td>
+          <td class="num"><strong>11.5%</strong></td>
+          <td class="num small">9.5%</td>
+          <td class="num small">16.0%</td>
+          <td class="num"><span class="delta-down">↓ -4.5pp</span></td>
+          <td class="num small">$147,583</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will HYPE flip SOL by December 31?</td>
+          <td class="num"><strong>16.5%</strong></td>
+          <td class="num small">22.0%</td>
+          <td class="num small">10.5%</td>
+          <td class="num"><span class="delta-up">↑ +6.0pp</span></td>
+          <td class="num small">$147,081</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $20 by December 31, 2026?</td>
+          <td class="num"><strong>20.5%</strong></td>
+          <td class="num small">14.4%</td>
+          <td class="num small">28.8%</td>
+          <td class="num"><span class="delta-down">↓ -8.3pp</span></td>
+          <td class="num small">$137,552</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid perform an airdrop by December 31, 2026? </td>
+          <td class="num"><strong>15.5%</strong></td>
+          <td class="num small">16.5%</td>
+          <td class="num small">23.0%</td>
+          <td class="num"><span class="delta-down">↓ -7.5pp</span></td>
+          <td class="num small">$133,189</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $80 by December 31, 2026?</td>
+          <td class="num"><strong>73.0%</strong></td>
+          <td class="num small">81.5%</td>
+          <td class="num small">27.0%</td>
+          <td class="num"><span class="delta-up">↑ +46.0pp</span></td>
+          <td class="num small">$92,327</td>
+        </tr>
+        <tr>
+          <td class="proj">Rabby</td>
+          <td class="q">Will Rabby launch a token by December 31, 2026?</td>
+          <td class="num"><strong>18.5%</strong></td>
+          <td class="num small">14.0%</td>
+          <td class="num small">24.5%</td>
+          <td class="num"><span class="delta-down">↓ -6.0pp</span></td>
+          <td class="num small">$25,411</td>
+        </tr>
+        <tr>
+          <td class="proj">Rabby</td>
+          <td class="q">Will Rabby launch a token by December 31, 2027?</td>
+          <td class="num"><strong>35.5%</strong></td>
+          <td class="num small">40.5%</td>
+          <td class="num small">49.0%</td>
+          <td class="num"><span class="delta-down">↓ -13.5pp</span></td>
+          <td class="num small">$21,750</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>📈 30 天最戏剧的盘 — 赔率变化最大 top 8</h2>
+    <div class="desc">市场重大共识转变 — 不是消息驱动就是聪明钱动了</div>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>盘口</th><th>Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $80 by December 31, 2026?</td>
+          <td class="num"><strong>73.0%</strong></td>
+          <td class="num small">81.5%</td>
+          <td class="num small">27.0%</td>
+          <td class="num"><span class="delta-up">↑ +46.0pp</span></td>
+          <td class="num small">$92,327</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $88 in June?</td>
+          <td class="num"><strong>7.5%</strong></td>
+          <td class="num small">26.0%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-down">↓ -42.5pp</span></td>
+          <td class="num small">$6,625</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $84 in June?</td>
+          <td class="num"><strong>12.5%</strong></td>
+          <td class="num small">33.0%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-down">↓ -37.5pp</span></td>
+          <td class="num small">$3,356</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $70 by December 31, 2026?</td>
+          <td class="num"><strong>85.5%</strong></td>
+          <td class="num small">50.0%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-up">↑ +35.5pp</span></td>
+          <td class="num small">$1,100</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $55 by December 31, 2026?</td>
+          <td class="num"><strong>80.0%</strong></td>
+          <td class="num small">50.0%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-up">↑ +30.0pp</span></td>
+          <td class="num small">$0</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $80 in June?</td>
+          <td class="num"><strong>23.0%</strong></td>
+          <td class="num small">67.5%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-down">↓ -27.0pp</span></td>
+          <td class="num small">$10,192</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $50 by December 31, 2026?</td>
+          <td class="num"><strong>72.5%</strong></td>
+          <td class="num small">50.0%</td>
+          <td class="num small">50.0%</td>
+          <td class="num"><span class="delta-up">↑ +22.5pp</span></td>
+          <td class="num small">$0</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid HIP-3 open interest hit $4B in 2026?</td>
+          <td class="num"><strong>87.0%</strong></td>
+          <td class="num small">84.0%</td>
+          <td class="num small">65.0%</td>
+          <td class="num"><span class="delta-up">↑ +22.0pp</span></td>
+          <td class="num small">$9,960</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>📊 监控项目排行(按 1 月成交)</h2>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>活跃 market</th><th>1 月成交</th><th>24h</th><th>累计</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="num small">29</td>
+          <td class="num">$813,257</td>
+          <td class="num small">$13,243</td>
+          <td class="num small">$2,232,433</td>
+        </tr>
+        <tr>
+          <td class="proj">GMGN</td>
+          <td class="num small">2</td>
+          <td class="num">$36,249</td>
+          <td class="num small">$50</td>
+          <td class="num small">$110,341</td>
+        </tr>
+        <tr>
+          <td class="proj">Rabby</td>
+          <td class="num small">4</td>
+          <td class="num">$23,142</td>
+          <td class="num small">$15,981</td>
+          <td class="num small">$82,225</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>💎 高赔率高赔付 — 押 yes 赢了赚 5x+</h2>
+    <div class="desc">市场认为不太可能,但万一中了赚很多 — 适合小钱博大、配置 5-10% 仓位试水</div>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>盘口</th><th>Yes 概率</th><th>押 Yes 赔付</th><th>成交</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $8 by December 31, 2026?</td>
+          <td class="num"><strong>4.9%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">20.6x</strong></td>
+          <td class="num small">$208,525</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $12 by December 31, 2026?</td>
+          <td class="num"><strong>7.0%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">14.3x</strong></td>
+          <td class="num small">$191,159</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid dip to $16 by December 31, 2026?</td>
+          <td class="num"><strong>11.5%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">8.7x</strong></td>
+          <td class="num small">$147,583</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will HYPE flip SOL by December 31?</td>
+          <td class="num"><strong>16.5%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">6.1x</strong></td>
+          <td class="num small">$147,081</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid perform an airdrop by December 31, 2026? </td>
+          <td class="num"><strong>15.5%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">6.5x</strong></td>
+          <td class="num small">$133,189</td>
+        </tr>
+        <tr>
+          <td class="proj">Rabby</td>
+          <td class="q">Will Rabby launch a token by December 31, 2026?</td>
+          <td class="num"><strong>18.5%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">5.4x</strong></td>
+          <td class="num small">$25,411</td>
+        </tr>
+        <tr>
+          <td class="proj">GMGN</td>
+          <td class="q">Will GMGN launch a token by December 31, 2026?</td>
+          <td class="num"><strong>12.0%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">8.3x</strong></td>
+          <td class="num small">$12,961</td>
+        </tr>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid reach $92 in June?</td>
+          <td class="num"><strong>5.5%</strong></td>
+          <td class="num"><strong style="color:#fbbf24">18.0x</strong></td>
+          <td class="num small">$7,036</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>🎯 押 No 高确定性 — 几乎必中,赔率 1.x</h2>
+    <div class="desc">市场极度看好 yes,押 no 期望赚少但稳 — 适合大额低风险配置 / 对冲</div>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>盘口</th><th>Yes 概率</th><th>押 No 赔付</th><th>成交</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="proj">Hyperliquid</td>
+          <td class="q">Will Hyperliquid HIP-3 open interest hit $4B in 2026?</td>
+          <td class="num"><strong>87.0%</strong></td>
+          <td class="num"><strong style="color:#34d399">7.69x</strong></td>
+          <td class="num small">$9,960</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <div class="placeholder">
+    <h2>🐋 聪明钱押注 <span class="tag">即将上线</span></h2>
+    <p>追踪谁在押 yes / no — 是不是顶级钱包?是不是大户?是不是项目方自家?</p>
+    <p style="opacity: 0.7;">backbone 工程接入 Polygon RPC + alpha-radar 聪明钱库后启用</p>
+  </div>
+
+  <div class="placeholder">
+    <h2>📢 KOL 喊单跟踪 <span class="tag">即将上线</span></h2>
+    <p>哪个 KOL 在 Twitter 喊了哪个 Polymarket 盘 — T0/T1/T2/T3 分层 + 历史命中率</p>
+    <p style="opacity: 0.7;">复用 alpha-radar KOL 池 + 推文链接关联 Polymarket slug</p>
+  </div>
+
+  <div class="cta">
+    <h2>这是免费 demo,真订阅含更多</h2>
+    <p>真订阅版本 = 每周 1 封深度 Newsletter + 每日 Telegram 关键变动 + 个性化关注列表 + 聪明钱 / KOL 实时跟踪</p>
+    <div class="price">$30<small> 月费 · 朋友圈早鸟价</small></div>
+    <ul>
+      <li>每周 1 封"本周值得跟的 3 个盘"深度解读</li>
+      <li>个人关注列表(订什么币 / 什么题材),变化即推</li>
+      <li>聪明钱押注异常告警(谁在悄悄进 / 谁在悄悄出)</li>
+      <li>KOL 喊单跟踪 — 喊了哪盘 + 历史命中率</li>
+      <li>大跌 / 大涨即时推 — 不错过短期博弈</li>
+    </ul>
+  </div>
+
+  <div class="doc-footer">
+    数据源:Polymarket Gamma API · 公开链上数据 · 纯只读 · 不构成投资建议<br>
+    Demo 生成于 2026-06-09 15:43 UTC · 静态快照,真实订阅 24h 更新
+  </div>
+
+</div>
+</body>
+</html>

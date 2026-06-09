@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hyperliquid · Polymarket 赔率监控 — 项目方专属页 demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f7f9fc; color: #1a1d23; line-height: 1.55; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 48px 40px; border-radius: 16px; margin-bottom: 32px; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; right: -100px; top: -50px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%); }
+  .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .hero h1 .accent { color: #818cf8; }
+  .hero .subtitle { font-size: 15px; opacity: 0.7; margin-bottom: 24px; }
+  .hero .demo-badge { display: inline-block; padding: 4px 12px; background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 16px; letter-spacing: 0.5px; }
+
+  /* Stats grid */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
+  .stat .label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600; }
+  .stat .value { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+
+  /* Insights */
+  .insights { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 20px 24px; border-radius: 8px; margin-bottom: 32px; }
+  .insights h2 { font-size: 14px; color: #92400e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; font-weight: 700; }
+  .insights ul { list-style: none; }
+  .insights li { font-size: 14px; color: #451a03; padding: 6px 0; padding-left: 20px; position: relative; }
+  .insights li::before { content: '→'; position: absolute; left: 0; color: #f59e0b; font-weight: 700; }
+
+  /* Events */
+  h2.section-title { font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 16px; }
+  .event-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+  .event-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
+  .event-card .meta { font-size: 13px; color: #6b7280; margin-bottom: 16px; }
+  .event-card .meta strong { color: #0f172a; font-weight: 600; }
+
+  table.markets { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.markets th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  table.markets td { padding: 10px 6px; border-bottom: 1px solid #f1f5f9; }
+  table.markets td.q { color: #1a1d23; }
+  table.markets td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.markets td.num.small { color: #6b7280; font-size: 12px; }
+  table.markets td.status { text-align: center; }
+  table.markets td .closed { color: #9ca3af; }
+
+  .delta-up { color: #059669; font-weight: 600; }
+  .delta-down { color: #dc2626; font-weight: 600; }
+  .delta-flat { color: #9ca3af; }
+
+  .footer-meta { margin-top: 12px; font-size: 12px; color: #6b7280; }
+  .footer-meta a { color: #6366f1; text-decoration: none; }
+  .footer-meta a:hover { text-decoration: underline; }
+
+  /* CTA */
+  .cta { background: #0f172a; color: #fff; padding: 32px; border-radius: 12px; margin-top: 32px; }
+  .cta h2 { font-size: 20px; margin-bottom: 8px; color: #fff; text-transform: none; letter-spacing: 0; }
+  .cta p { font-size: 14px; opacity: 0.8; margin-bottom: 16px; }
+  .cta .price { font-size: 28px; font-weight: 700; color: #818cf8; }
+  .cta .price small { font-size: 13px; opacity: 0.7; font-weight: 400; }
+  .cta ul { list-style: none; margin-top: 16px; }
+  .cta ul li { font-size: 14px; padding: 6px 0; padding-left: 24px; position: relative; opacity: 0.9; }
+  .cta ul li::before { content: '✓'; position: absolute; left: 0; color: #34d399; font-weight: 700; }
+
+  /* Footer */
+  .doc-footer { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center; }
+  .doc-footer .powered { font-size: 11px; color: #9ca3af; letter-spacing: 0.5px; margin-top: 8px; }
+  .doc-footer .powered strong { color: #6366f1; font-weight: 600; }
+
+  /* Logo placeholder */
+  .logo { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%); color: #fff; font-weight: 700; font-size: 22px; letter-spacing: -1px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(99,102,241,0.3); }
+
+  @media (max-width: 768px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    table.markets { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="logo">HY</div>
+    <div class="demo-badge">DEMO · 项目方专属页样板</div>
+    <h1>Hyperliquid <span class="accent">· Polymarket 赔率监控</span></h1>
+    <div class="subtitle">5 个 event · 54 个 market · 数据时点 2026-06-09 14:47:17 UTC</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label">累计成交</div>
+      <div class="value">$2,232,433</div>
+    </div>
+    <div class="stat">
+      <div class="label">近 1 月</div>
+      <div class="value">$813,257</div>
+    </div>
+    <div class="stat">
+      <div class="label">近 24 小时</div>
+      <div class="value">$13,243</div>
+    </div>
+    <div class="stat">
+      <div class="label">流动性</div>
+      <div class="value">$171,803</div>
+    </div>
+  </div>
+
+  <div class="insights">
+    <h2>🎯 营销素材点(自动生成,可改)</h2>
+    <ul><li>近 30 天 yes 价上升 <strong>16.5pp</strong>(从 17.5% 到 34.0%) — 「Will Hyperliquid reach $100 by December 31, 2026?」</li><li>市场强烈不看好 <strong>11.5%</strong> — 「Will Hyperliquid dip to $16 by December 31, 2026?」(可作反向叙事素材)</li><li>市场强烈不看好 <strong>4.9%</strong> — 「Will Hyperliquid dip to $8 by December 31, 2026?」(可作反向叙事素材)</li><li>市场强烈倾向 yes <strong>73.0%</strong> — 「Will Hyperliquid reach $80 by December 31, 2026?」(成交 $92,327)</li><li>近 30 天 yes 价上升 <strong>46.0pp</strong>(从 27.0% 到 73.0%) — 「Will Hyperliquid reach $80 by December 31, 2026?」</li><li>市场强烈不看好 <strong>7.0%</strong> — 「Will Hyperliquid dip to $12 by December 31, 2026?」(可作反向叙事素材)</li></ul>
+  </div>
+
+  <h2 class="section-title">📊 所有 event 详细数据</h2>
+  
+        <section class="event-card">
+          <h3>What price will Hyperliquid hit in 2026?</h3>
+          <div class="meta">1 月成交 <strong>$551,376</strong> · 24h <strong>$8,780</strong> · 流动性 <strong>$100,527</strong></div>
+          <table class="markets">
+            <thead>
+              <tr><th>盘口</th><th>现在 Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="q">Will Hyperliquid reach $100 by December 31, 2026?</td>
+              <td class="num"><strong>34.0%</strong></td>
+              <td class="num small">56.5%</td>
+              <td class="num small">17.5%</td>
+              <td class="num"><span class="delta-up">↑ +16.5pp</span></td>
+              <td class="num small">$376,255</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $70 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">30.0%</td>
+              <td class="num"><span class="delta-up">↑ +70.0pp</span></td>
+              <td class="num small">$73,128</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $62 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">44.0%</td>
+              <td class="num"><span class="delta-up">↑ +56.0pp</span></td>
+              <td class="num small">$25,205</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $54 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">70.5%</td>
+              <td class="num"><span class="delta-up">↑ +29.5pp</span></td>
+              <td class="num small">$55,216</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $46 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">87.5%</td>
+              <td class="num"><span class="delta-up">↑ +12.5pp</span></td>
+              <td class="num small">$26,408</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $38 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$25,827</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $32 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$2,105</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $24 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$6,219</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $16 by December 31, 2026?</td>
+              <td class="num"><strong>11.5%</strong></td>
+              <td class="num small">9.5%</td>
+              <td class="num small">16.0%</td>
+              <td class="num"><span class="delta-down">↓ -4.5pp</span></td>
+              <td class="num small">$147,583</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $8 by December 31, 2026?</td>
+              <td class="num"><strong>4.9%</strong></td>
+              <td class="num small">4.8%</td>
+              <td class="num small">5.5%</td>
+              <td class="num"><span class="delta-down">↓ -0.6pp</span></td>
+              <td class="num small">$208,525</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $80 by December 31, 2026?</td>
+              <td class="num"><strong>73.0%</strong></td>
+              <td class="num small">81.5%</td>
+              <td class="num small">27.0%</td>
+              <td class="num"><span class="delta-up">↑ +46.0pp</span></td>
+              <td class="num small">$92,327</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $66 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">40.0%</td>
+              <td class="num"><span class="delta-up">↑ +60.0pp</span></td>
+              <td class="num small">$52,702</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $58 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">46.5%</td>
+              <td class="num"><span class="delta-up">↑ +53.5pp</span></td>
+              <td class="num small">$8,915</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $50 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">83.5%</td>
+              <td class="num"><span class="delta-up">↑ +16.5pp</span></td>
+              <td class="num small">$29,611</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $42 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$0</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $34 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$2,797</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $28 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$13,686</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $20 by December 31, 2026?</td>
+              <td class="num"><strong>20.5%</strong></td>
+              <td class="num small">14.4%</td>
+              <td class="num small">28.8%</td>
+              <td class="num"><span class="delta-down">↓ -8.3pp</span></td>
+              <td class="num small">$137,552</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $12 by December 31, 2026?</td>
+              <td class="num"><strong>7.0%</strong></td>
+              <td class="num small">5.5%</td>
+              <td class="num small">9.5%</td>
+              <td class="num"><span class="delta-down">↓ -2.5pp</span></td>
+              <td class="num small">$191,159</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $65 by December 31, 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +50.0pp</span></td>
+              <td class="num small">$200</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $30 by December 31, 2026?</td>
+              <td class="num"><strong>60.0%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +10.0pp</span></td>
+              <td class="num small">$0</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $40 by December 31, 2026?</td>
+              <td class="num"><strong>61.0%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +11.0pp</span></td>
+              <td class="num small">$0</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $90 by December 31, 2026?</td>
+              <td class="num"><strong>62.0%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +12.0pp</span></td>
+              <td class="num small">$0</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $70 by December 31, 2026?</td>
+              <td class="num"><strong>85.5%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +35.5pp</span></td>
+              <td class="num small">$1,100</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $55 by December 31, 2026?</td>
+              <td class="num"><strong>80.0%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +30.0pp</span></td>
+              <td class="num small">$0</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $50 by December 31, 2026?</td>
+              <td class="num"><strong>72.5%</strong></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +22.5pp</span></td>
+              <td class="num small">$0</td>
+              <td class="status">🟢</td>
+            </tr></tbody>
+          </table>
+          <div class="footer-meta">
+            <a href="https://polymarket.com/event/what-price-will-hyperliquid-hit-before-2027" target="_blank">Polymarket 上看 ↗</a>
+          </div>
+        </section>
+        <section class="event-card">
+          <h3>Hyperliquid airdrop by ....? </h3>
+          <div class="meta">1 月成交 <strong>$135,607</strong> · 24h <strong>$2,545</strong> · 流动性 <strong>$5,340</strong></div>
+          <table class="markets">
+            <thead>
+              <tr><th>盘口</th><th>现在 Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by June 30? </td>
+              <td class="num"><span class='closed'>0.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$9,907</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by September 30? </td>
+              <td class="num"><span class='closed'>0.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$10,615</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by December 31? </td>
+              <td class="num"><span class='closed'>0.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$341,431</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by December 31, 2026? </td>
+              <td class="num"><strong>15.5%</strong></td>
+              <td class="num small">16.5%</td>
+              <td class="num small">23.0%</td>
+              <td class="num"><span class="delta-down">↓ -7.5pp</span></td>
+              <td class="num small">$133,189</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by December 31, 2027?</td>
+              <td class="num"><strong>45.5%</strong></td>
+              <td class="num small">47.5%</td>
+              <td class="num small">53.0%</td>
+              <td class="num"><span class="delta-down">↓ -7.5pp</span></td>
+              <td class="num small">$1,998</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid perform an airdrop by June 30, 2027?</td>
+              <td class="num"><strong>34.5%</strong></td>
+              <td class="num small">43.5%</td>
+              <td class="num small">24.0%</td>
+              <td class="num"><span class="delta-up">↑ +10.5pp</span></td>
+              <td class="num small">$501</td>
+              <td class="status">🟢</td>
+            </tr></tbody>
+          </table>
+          <div class="footer-meta">
+            <a href="https://polymarket.com/event/hyperliquid-airdop-by" target="_blank">Polymarket 上看 ↗</a>
+          </div>
+        </section>
+        <section class="event-card">
+          <h3>Will HYPE flip SOL by December 31?</h3>
+          <div class="meta">1 月成交 <strong>$67,608</strong> · 24h <strong>$10</strong> · 流动性 <strong>$10,935</strong></div>
+          <table class="markets">
+            <thead>
+              <tr><th>盘口</th><th>现在 Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="q">Will HYPE flip SOL by December 31?</td>
+              <td class="num"><strong>16.5%</strong></td>
+              <td class="num small">22.0%</td>
+              <td class="num small">10.5%</td>
+              <td class="num"><span class="delta-up">↑ +6.0pp</span></td>
+              <td class="num small">$147,081</td>
+              <td class="status">🟢</td>
+            </tr></tbody>
+          </table>
+          <div class="footer-meta">
+            <a href="https://polymarket.com/event/will-hype-flip-sol-by-december-31" target="_blank">Polymarket 上看 ↗</a>
+          </div>
+        </section>
+        <section class="event-card">
+          <h3>What price will Hyperliquid hit in June?</h3>
+          <div class="meta">1 月成交 <strong>$47,019</strong> · 24h <strong>$1,901</strong> · 流动性 <strong>$43,057</strong></div>
+          <table class="markets">
+            <thead>
+              <tr><th>盘口</th><th>现在 Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="q">Will Hyperliquid reach $92 in June?</td>
+              <td class="num"><strong>5.5%</strong></td>
+              <td class="num small">15.5%</td>
+              <td class="num small">25.5%</td>
+              <td class="num"><span class="delta-down">↓ -20.0pp</span></td>
+              <td class="num small">$7,036</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $88 in June?</td>
+              <td class="num"><strong>7.5%</strong></td>
+              <td class="num small">26.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-down">↓ -42.5pp</span></td>
+              <td class="num small">$6,625</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $84 in June?</td>
+              <td class="num"><strong>12.5%</strong></td>
+              <td class="num small">33.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-down">↓ -37.5pp</span></td>
+              <td class="num small">$3,356</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $72 in June?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">100.0%</td>
+              <td class="num small">100.0%</td>
+              <td class="num"><span class="delta-flat">→</span></td>
+              <td class="num small">$11,368</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $80 in June?</td>
+              <td class="num"><strong>23.0%</strong></td>
+              <td class="num small">67.5%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-down">↓ -27.0pp</span></td>
+              <td class="num small">$10,192</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid reach $76 in June?</td>
+              <td class="num"><strong>32.2%</strong></td>
+              <td class="num small">87.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-down">↓ -17.8pp</span></td>
+              <td class="num small">$18,594</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $68 in June?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">93.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +50.0pp</span></td>
+              <td class="num small">$6,076</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $60 in June?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">50.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +50.0pp</span></td>
+              <td class="num small">$2,760</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $56 in June?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">44.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +50.0pp</span></td>
+              <td class="num small">$2,098</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $64 in June?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">54.0%</td>
+              <td class="num small">50.0%</td>
+              <td class="num"><span class="delta-up">↑ +50.0pp</span></td>
+              <td class="num small">$1,332</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid dip to $52 in June?</td>
+              <td class="num"><strong>40.0%</strong></td>
+              <td class="num small">27.5%</td>
+              <td class="num small">51.0%</td>
+              <td class="num"><span class="delta-down">↓ -11.0pp</span></td>
+              <td class="num small">$1,713</td>
+              <td class="status">🟢</td>
+            </tr></tbody>
+          </table>
+          <div class="footer-meta">
+            <a href="https://polymarket.com/event/what-price-will-hyperliquid-hit-in-june" target="_blank">Polymarket 上看 ↗</a>
+          </div>
+        </section>
+        <section class="event-card">
+          <h3>What will Hyperliquid HIP-3 open interest reach in 2026?</h3>
+          <div class="meta">1 月成交 <strong>$11,647</strong> · 24h <strong>$7</strong> · 流动性 <strong>$11,944</strong></div>
+          <table class="markets">
+            <thead>
+              <tr><th>盘口</th><th>现在 Yes</th><th>7 天前</th><th>30 天前</th><th>Δ 30d</th><th>成交</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $1B in 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$7,548</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $5B in 2026?</td>
+              <td class="num"><strong>58.5%</strong></td>
+              <td class="num small">66.0%</td>
+              <td class="num small">56.5%</td>
+              <td class="num"><span class="delta-up">↑ +2.0pp</span></td>
+              <td class="num small">$1,143</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $6B in 2026?</td>
+              <td class="num"><strong>43.0%</strong></td>
+              <td class="num small">43.5%</td>
+              <td class="num small">47.5%</td>
+              <td class="num"><span class="delta-down">↓ -4.5pp</span></td>
+              <td class="num small">$145</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $9B in 2026?</td>
+              <td class="num"><strong>26.5%</strong></td>
+              <td class="num small">25.0%</td>
+              <td class="num small">20.0%</td>
+              <td class="num"><span class="delta-up">↑ +6.5pp</span></td>
+              <td class="num small">$5,259</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $10B in 2026?</td>
+              <td class="num"><strong>19.5%</strong></td>
+              <td class="num small">15.5%</td>
+              <td class="num small">21.0%</td>
+              <td class="num"><span class="delta-down">↓ -1.5pp</span></td>
+              <td class="num small">$2,131</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $2B in 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">—</td>
+              <td class="num small">—</td>
+              <td class="num"></td>
+              <td class="num small">$5,579</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $4B in 2026?</td>
+              <td class="num"><strong>87.0%</strong></td>
+              <td class="num small">84.0%</td>
+              <td class="num small">65.0%</td>
+              <td class="num"><span class="delta-up">↑ +22.0pp</span></td>
+              <td class="num small">$9,960</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $3B in 2026?</td>
+              <td class="num"><span class='closed'>100.0%</span></td>
+              <td class="num small">99.1%</td>
+              <td class="num small">96.5%</td>
+              <td class="num"><span class="delta-up">↑ +3.5pp</span></td>
+              <td class="num small">$8,570</td>
+              <td class="status">🔒</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $7B in 2026?</td>
+              <td class="num"><strong>33.0%</strong></td>
+              <td class="num small">33.0%</td>
+              <td class="num small">37.5%</td>
+              <td class="num"><span class="delta-down">↓ -4.5pp</span></td>
+              <td class="num small">$217</td>
+              <td class="status">🟢</td>
+            </tr>
+            <tr>
+              <td class="q">Will Hyperliquid HIP-3 open interest hit $8B in 2026?</td>
+              <td class="num"><strong>22.0%</strong></td>
+              <td class="num small">23.5%</td>
+              <td class="num small">26.5%</td>
+              <td class="num"><span class="delta-down">↓ -4.5pp</span></td>
+              <td class="num small">$179</td>
+              <td class="status">🟢</td>
+            </tr></tbody>
+          </table>
+          <div class="footer-meta">
+            <a href="https://polymarket.com/event/what-will-hyperliquid-hip-3-open-interest-reach-2026" target="_blank">Polymarket 上看 ↗</a>
+          </div>
+        </section>
+
+  <div class="cta">
+    <h2>这只是一份静态 demo</h2>
+    <p>真实订阅版本含:24h 持续监控、关键变动 Telegram/邮件告警、押注 top 钱包识别(是不是竞争对手在做空你?)、每月营销素材包、跨平台赔率对齐。</p>
+    <div class="price">$500-2000<small> / 月,按盘子数 + 告警频率分档</small></div>
+    <ul>
+      <li>实时盯所有跟你方有关的 Polymarket 盘</li>
+      <li>赔率突变 → Telegram 即时推送(±5pp / 异常成交)</li>
+      <li>押注钱包标签 — 谁在押你方 yes / 谁在做空</li>
+      <li>月度风险报告(给你方 BD / 营销团队用)</li>
+      <li>营销素材自动生成 — 可发推 / 发群截图,你方填话术</li>
+    </ul>
+  </div>
+
+  <div class="doc-footer">
+    数据源:Polymarket Gamma API + CLOB prices-history · 公开链上数据 · 纯只读 · 不构成投资建议<br>
+    Demo 生成于 2026-06-09 14:47:17 UTC · 静态快照,真实订阅 24h 更新
+    <div class="powered">Powered by <strong>onchain-alpha-radar</strong> · 剑盾双端基建</div>
+  </div>
+
+</div>
+</body>
+</html>
